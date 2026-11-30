@@ -1,0 +1,42 @@
+#include <iostream> using namespace std;
+
+int main()
+{
+cout << "Name: Your Name" << endl;
+cout << "Roll No: Your Roll Number" << endl; cout << "Batch: Your Batch" << endl;
+cout << "	" << endl;
+int a[10];
+int comparisons = 0; int swaps = 0;
+
+cout << "Enter 10 elements: "; for (int i = 0; i < 10; i++)
+{
+cin >> a[i];
+}
+for (int i = 0; i < 9; i++)
+{
+int minIndex = i; 
+ 
+
+for (int j = i + 1; j < 10; j++)
+{
+comparisons++;
+if (a[j] < a[minIndex])
+{
+minIndex = j;
+}
+}
+if (minIndex != i)
+{
+int temp = a[i]; a[i] = a[minIndex];
+a[minIndex] = temp; swaps++;
+}
+}
+cout << "Sorted array: "; for (int i = 0; i < 10; i++)
+{
+cout << a[i] << " ";
+}
+cout << endl;
+cout << "Total passes: 9" << endl;
+cout << "Total comparisons: " << comparisons << endl; cout << "Total swaps: " << swaps << endl;
+return 0;
+}

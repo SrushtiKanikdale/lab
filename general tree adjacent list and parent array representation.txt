@@ -1,0 +1,41 @@
+#include <iostream>
+using namespace std;
+int main() 
+    {
+int n;
+int parent[100];
+int tree[100][100] = {0};
+
+cout << "Enter number of nodes: "; cin >> n;
+cout << "Enter parent of each node (-1 for root):\n"; 
+
+ for (int i = 0; i < n; i++)
+               {
+cout << "Parent of node " << i << ": "; cin >> parent[i];
+if (parent[i] != -1)
+{
+tree[parent[i]][i] = 1;
+}
+}
+cout << "\nAdjacency List Representation:\n"; for (int i = 0; i < n; i++)
+{
+cout << i << " -> ";
+
+for (int j = 0; j < n; j++)
+{
+if (tree[i][j] == 1) cout << j << " ";
+}
+cout << endl;
+}
+
+cout << "\nParent Array Representation:\n";
+
+
+for (int i = 0; i < n; i++)
+{
+cout << "Node " << i
+<< " : Parent = " << parent[i] << endl;
+}
+return 0;
+} 
+

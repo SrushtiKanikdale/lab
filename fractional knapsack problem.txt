@@ -1,0 +1,69 @@
+#include <iostream> #include <algorithm> using namespace std;
+
+struct Item
+{
+double weight; double profit; double ratio;
+};
+
+bool compare(Item a, Item b)
+{
+return a.ratio > b.ratio;
+}
+int main()
+{
+cout << "Name: Your Name" << endl;
+cout << "Roll No: Your Roll Number" << endl; cout << "Batch: Your Batch" << endl;
+cout << "	" << endl;
+
+int n;
+double capacity;
+cout << "Enter number of items: "; cin >> n;
+
+if (n <= 0)
+{
+cout << "Invalid number of items." << endl; return 0;
+}
+Item items[100]; if (n > 100)
+{
+cout << "Maximum 100 items allowed." << endl; return 0;
+}
+for (int i = 0; i < n; i++)
+{ 
+
+cout << "Enter weight and profit of item "
+<< i + 1 << ": ";
+cin >> items[i].weight >> items[i].profit;
+if (items[i].weight <= 0 || items[i].profit < 0)
+{
+cout << "Invalid weight or profit." << endl; return 0;
+}
+
+items[i].ratio =
+items[i].profit / items[i].weight;
+}
+cout << "Enter knapsack capacity: "; cin >> capacity;
+
+if (capacity < 0)
+{
+cout << "Invalid capacity." << endl; return 0;
+}
+sort(items, items + n, compare); double totalProfit = 0;
+double remainingCapacity = capacity;
+
+for (int i = 0; i < n && remainingCapacity > 0; i++)
+{
+if (items[i].weight <= remainingCapacity)
+{
+remainingCapacity -= items[i].weight; totalProfit += items[i].profit;
+}
+else
+{
+double fraction =
+remainingCapacity / items[i].weight;
+totalProfit += items[i].profit * fraction; remainingCapacity = 0;
+}
+}
+cout << "Maximum profit: " << totalProfit << endl;
+
+return 0;
+} 

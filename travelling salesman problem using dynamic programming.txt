@@ -1,0 +1,70 @@
+#include <iostream> using namespace std;
+const int MAX = 15;
+const long long INF = 1000000000000000LL;
+long long dp[1 << MAX][MAX]; int parentCity[1 << MAX][MAX]; int cost[MAX][MAX];
+int main() {
+
+
+cout << "Name: Your Name" << endl; 
+
+cout << "Roll No: Your Roll Number" << endl; cout << "Batch: Your Batch" << endl;
+cout << "	" << endl;
+int n;
+cout << "Enter number of cities (2 to 15): "; cin >> n;
+if (n < 2 || n > MAX) {
+cout << "Invalid number of cities." << endl; return 0;
+}
+cout << "Enter the cost matrix:" << endl; for (int i = 0; i < n; i++) {
+for (int j = 0; j < n; j++) { cin >> cost[i][j];
+}
+}
+int totalMasks = 1 << n;
+
+for (int mask = 0; mask < totalMasks; mask++) { for (int i = 0; i < n; i++) {
+dp[mask][i] = INF; parentCity[mask][i] = -1;
+}
+}
+// Start from city 0. dp[1][0] = 0;
+
+for (int mask = 1; mask < totalMasks; mask++) { if ((mask & 1) == 0)
+continue;
+for (int u = 0; u < n; u++) { if (dp[mask][u] == INF)
+continue;
+if ((mask & (1 << u)) == 0) continue;
+for (int v = 0; v < n; v++)  
+
+{ if (mask & (1 << v))
+continue;
+int newMask = mask | (1 << v);
+long long newCost = dp[mask][u] + cost[u][v];
+if (newCost < dp[newMask][v]) { dp[newMask][v] = newCost; parentCity[newMask][v] = u;
+}
+}
+}
+}
+
+int fullMask = totalMasks - 1; long long minCost = INF;
+int lastCity = -1;
+// Return from the last city to city 0. for (int i = 1; i < n; i++) {
+long long tourCost = dp[fullMask][i] + cost[i][0];
+
+if (tourCost < minCost) { minCost = tourCost; lastCity = i;
+}
+}
+
+// Reconstruct the optimal tour. int route[MAX];
+int mask = fullMask; int current = lastCity;
+for (int pos = n - 1; pos >= 1; pos--) { route[pos] = current;
+int previous = parentCity[mask][current]; mask ^= (1 << current);
+current = previous;
+}
+route[0] = 0;
+
+cout << "\nMinimum tour cost: " << minCost << endl; cout << "Optimal tour: ";
+for (int i = 0; i < n; i++) {
+cout << route[i] + 1 << " -> ";
+}
+cout << "1" << endl; 
+
+return 0;
+}

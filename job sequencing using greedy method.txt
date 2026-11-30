@@ -1,0 +1,76 @@
+#include <iostream> #include <algorithm> using namespace std;
+
+struct Job
+{
+char id[10]; int deadline; int profit;
+};
+bool compare(Job a, Job b)
+{
+return a.profit > b.profit;
+}
+
+int main()
+{
+cout << "Name: Your Name" << endl;
+cout << "Roll No: Your Roll Number" << endl; cout << "Batch: Your Batch" << endl;
+cout << "	" << endl;
+int n;
+Job jobs[100]; 
+
+cout << "Enter number of jobs: "; cin >> n;
+if (n <= 0 || n > 100)
+{
+cout << "Enter a number of jobs between 1 and 100."
+<< endl; return 0;
+}
+
+for (int i = 0; i < n; i++)
+{
+cout << "Enter job ID, deadline and profit for job "
+<< i + 1 << ": ";
+cin >> jobs[i].id
+>> jobs[i].deadline
+>> jobs[i].profit;
+if (jobs[i].deadline <= 0 || jobs[i].profit < 0)
+{
+cout << "Invalid deadline or profit." << endl; return 0;
+}
+}
+sort(jobs, jobs + n, compare); int maxDeadline = 0;
+for (int i = 0; i < n; i++)
+{
+if (jobs[i].deadline > maxDeadline) maxDeadline = jobs[i].deadline;
+}
+
+if (maxDeadline > n) maxDeadline = n;
+int slot[100];
+for (int i = 0; i < maxDeadline; i++) slot[i] = -1 
+
+int totalProfit = 0;
+
+for (int i = 0; i < n; i++)
+{
+int lastSlot = jobs[i].deadline;
+
+if (lastSlot > maxDeadline) lastSlot = maxDeadline;
+
+for (int j = lastSlot - 1; j >= 0; j--)
+{
+if (slot[j] == -1)
+{
+slot[j] = i;
+totalProfit += jobs[i].profit; break;
+}
+}
+}
+cout << "\nScheduled jobs: ";
+for (int i = 0; i < maxDeadline; i++)
+{
+if (slot[i] != -1)
+cout << jobs[slot[i]].id << " ";
+}
+
+cout << "\nMaximum profit: " << totalProfit << endl;
+
+return 0;
+}
