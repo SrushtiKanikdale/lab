@@ -1,0 +1,145 @@
+
+-- Create Database
+CREATE DATABASE IF NOT EXISTS FoodDB;
+
+USE FoodDB;
+
+-- Drop Existing Tables
+DROP TABLE IF EXISTS Orders;
+DROP TABLE IF EXISTS Food;
+DROP TABLE IF EXISTS Restaurant;
+
+-- 1. Restaurant Table
+CREATE TABLE Restaurant (
+    rid INT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL
+);
+
+-- 2. Food Table
+CREATE TABLE Food (
+    fid INT PRIMARY KEY,
+    name VARCHAR(50),
+    price INT,
+    category VARCHAR(50),
+    rid INT,
+    available VARCHAR(50) DEFAULT 'Yes',
+    FOREIGN KEY (rid) REFERENCES Restaurant(rid)
+);
+
+-- 3. Orders Table
+CREATE TABLE Orders (
+    oid INT PRIMARY KEY,
+    fid INT,
+    customer VARCHAR(50),
+    partner VARCHAR(50),
+    amount INT,
+    payment VARCHAR(50),
+    status VARCHAR(50),
+    FOREIGN KEY (fid) REFERENCES Food(fid)
+);
+
+-- Insert Restaurant Records
+INSERT INTO Restaurant VALUES
+(1, 'Hotel A'),
+(2, 'Hotel B');
+
+-- Insert Food Records
+INSERT INTO Food VALUES
+(1, 'Pizza', 200, 'Veg', 1, 'Yes'),
+(2, 'Burger', 100, 'Veg', 1, 'Yes'),
+(3, 'Chicken', 300, 'Non-Veg', 2, 'No');
+
+-- Insert Orders Records
+INSERT INTO Orders VALUES
+(1, 1, 'Amit', 'Raj', 200, 'UPI', 'Completed'),
+(2, 2, 'Yash', 'Raj', 100, 'Cash', 'Completed'),
+(3, 1, 'Om', 'Rahul', 200, 'UPI', 'Cancelled');
+
+-- Update Food Price
+UPDATE Food
+SET price = 250
+WHERE fid = 1;
+
+-- Delete Cancelled Orders
+DELETE FROM Orders
+WHERE status = 'Cancelled';
+
+-- Display Table Structures
+DESC Restaurant;
+DESC Food;
+DESC Orders;
+
+-- Display Records
+SELECT * FROM Restaurant;
+SELECT * FROM Food;
+SELECT * FROM Orders;
+
+SELECT COUNT(*), SUM(amount), MIN(amount) FROM Orders;
+
+SELECT AVG(price), MAX(price) FROM Food;
+
+SELECT * FROM Food
+WHERE price = (SELECT MAX(price) FROM Food);
+
+SELECT name, price + 50 FROM Food;
+
+SELECT * FROM Food
+WHERE price > 100 AND price < 500;
+
+SELECT * FROM Food
+WHERE category = 'Veg' OR price > 200;
+
+SELECT * FROM Food
+WHERE NOT category = 'Veg';
+
+SELECT * FROM Food
+WHERE name LIKE 'P%';
+
+SELECT * FROM Food
+WHERE category IN ('Veg','Non-Veg');
+
+SELECT * FROM Food
+WHERE category NOT IN ('Veg');
+
+SELECT rid, SUM(amount)
+FROM Food JOIN Orders
+ON Food.fid = Orders.fid
+GROUP BY rid;
+
+SELECT category, COUNT(*)
+FROM Food
+WHERE available = 'Yes'
+GROUP BY category;
+
+SELECT partner, COUNT(*)
+FROM Orders
+WHERE status = 'Completed'
+GROUP BY partner
+HAVING COUNT(*) > 0;
+
+
+SELECT * FROM Restaurant
+WHERE EXISTS(
+    SELECT * FROM Food JOIN Orders
+    ON Food.fid = Orders.fid
+    WHERE Food.rid = Restaurant.rid
+);
+
+SELECT * FROM Food
+WHERE NOT EXISTS(
+    SELECT * FROM Orders
+    WHERE Orders.fid = Food.fid
+);
+
+SELECT customer, Restaurant.name, Food.name, payment, partner
+FROM Restaurant INNER JOIN Food
+ON Restaurant.rid = Food.rid
+INNER JOIN Orders ON Food.fid = Orders.fid;
+
+SELECT Food.name, customer, payment, partner
+FROM Food LEFT JOIN Orders
+ON Food.fid = Orders.fid;
+
+SELECT Food.name, customer, payment, partner
+FROM Orders RIGHT JOIN Food
+ON Orders.fid = Food.fid;
