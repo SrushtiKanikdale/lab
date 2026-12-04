@@ -1,0 +1,149 @@
+
+CREATE DATABASE IF NOT EXISTS CourierDB;
+USE CourierDB;
+
+-- Drop existing tables in foreign-key order
+DROP TABLE IF EXISTS Shipment;
+DROP TABLE IF EXISTS Customer;
+DROP TABLE IF EXISTS Agent;
+
+CREATE TABLE Customer(
+    cid INT PRIMARY KEY,
+    name VARCHAR(50),
+    city VARCHAR(50)
+);
+
+CREATE TABLE Agent(
+    aid INT PRIMARY KEY,
+    name VARCHAR(50)
+);
+
+CREATE TABLE Shipment(
+    sid INT PRIMARY KEY,
+    cid INT,
+    aid INT,
+    city VARCHAR(50),
+    vehicle VARCHAR(50),
+    centre VARCHAR(50),
+    weight INT,
+    amount INT,
+    payment VARCHAR(50),
+    status VARCHAR(50),
+    FOREIGN KEY(cid) REFERENCES Customer(cid),
+    FOREIGN KEY(aid) REFERENCES Agent(aid)
+);
+
+INSERT INTO Customer VALUES
+(1,'Amit','Pune'),
+(2,'Raj','Mumbai');
+
+INSERT INTO Agent VALUES
+(1,'Yash'),
+(2,'Rahul');
+
+INSERT INTO Shipment VALUES
+(1,1,1,'Pune','Van','Centre A',5,500,'UPI','Delivered'),
+(2,2,1,'Pune','Van','Centre A',3,300,'Cash','Delivered'),
+(3,1,2,'Mumbai','Bike','Centre B',2,200,'UPI','Returned');
+
+SELECT COUNT(*) FROM Shipment;
+SELECT AVG(amount) FROM Shipment;
+SELECT MAX(weight), MIN(weight) FROM Shipment;
+SELECT SUM(amount) FROM Shipment WHERE status = 'Delivered';
+
+SELECT amount, amount + 100 FROM Shipment;
+SELECT * FROM Shipment WHERE weight > 2 AND amount > 200;
+SELECT * FROM Shipment WHERE city = 'Pune' OR city = 'Mumbai';
+SELECT * FROM Shipment WHERE NOT status = 'Delivered';
+SELECT * FROM Customer WHERE name LIKE 'A%';
+SELECT * FROM Shipment WHERE city IN ('Pune','Mumbai');
+SELECT * FROM Shipment WHERE city NOT IN ('Pune','Mumbai');
+
+
+SELECT city, COUNT(*) FROM Shipment
+GROUP BY city;
+
+SELECT aid, COUNT(*) FROM Shipment
+WHERE status = 'Delivered'
+GROUP BY aid;
+
+SELECT vehicle, COUNT(*) FROM Shipment
+GROUP BY vehicle;
+
+SELECT city, COUNT(*) FROM Shipment
+GROUP BY city
+HAVING COUNT(*) > 1;
+
+
+SELECT * FROM Agent
+WHERE EXISTS(
+    SELECT * FROM Shipment
+    WHERE Shipment.aid = Agent.aid
+    AND status = 'Delivered'
+);
+
+SELECT centre FROM (
+    SELECT 'Centre A' AS centre
+    UNION
+    SELECT 'Centre B'
+    UNION
+    SELECT 'Centre C'
+) AS Centre
+WHERE NOT EXISTS(
+    SELECT * FROM Shipment
+    WHERE Shipment.centre = Centre.centre
+);
+
+
+SELECT Customer.name, Shipment.weight, Shipment.status,
+Agent.name, Shipment.amount, Shipment.payment
+FROM Customer JOIN Shipment
+ON Customer.cid = Shipment.cid
+JOIN Agent ON Agent.aid = Shipment.aid;
+
+SELECT Customer.name, Shipment.status
+FROM Customer LEFT JOIN Shipment
+ON Customer.cid = Shipment.cid;
+
+SELECT Agent.name, Shipment.status
+FROM Shipment RIGHT JOIN Agent
+ON Shipment.aid = Agent.aid;
+
+
+SELECT * FROM Agent
+WHERE aid = (
+    SELECT aid FROM Shipment
+    WHERE status = 'Delivered'
+    GROUP BY aid
+    ORDER BY COUNT(*) DESC
+    LIMIT 1
+);
+
+SELECT * FROM Customer
+WHERE cid IN (
+    SELECT cid FROM Shipment
+    WHERE amount > (SELECT AVG(amount) FROM Shipment)
+);
+
+SELECT city, COUNT(*) FROM Shipment
+GROUP BY city
+HAVING COUNT(*) > (
+    SELECT COUNT(*) / COUNT(DISTINCT city) FROM Shipment
+);
+
+
+SELECT name FROM Customer WHERE city = 'Pune'
+UNION
+SELECT name FROM Customer WHERE city = 'Mumbai';
+
+SELECT name FROM Customer WHERE city = 'Pune'
+UNION ALL
+SELECT name FROM Customer WHERE city = 'Mumbai';
+
+SELECT sid FROM Shipment WHERE status = 'Delivered'
+INTERSECT
+SELECT sid FROM Shipment WHERE status = 'Returned';
+
+SELECT sid FROM Shipment WHERE status = 'Delivered'
+EXCEPT
+SELECT sid FROM Shipment WHERE status = 'Returned';
